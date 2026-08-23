@@ -1,0 +1,17 @@
+import { spawnSync } from "node:child_process";
+
+const args = process.argv.slice(2);
+const runInBand = args.includes("--runInBand");
+const vitestArgs = args.filter((arg) => arg !== "--runInBand");
+
+if (runInBand) {
+  vitestArgs.push("--maxWorkers=1", "--minWorkers=1");
+}
+
+const result = spawnSync("vitest", ["run", ...vitestArgs], {
+  stdio: "inherit",
+  shell: process.platform === "win32",
+});
+
+if (result.error) throw result.error;
+process.exit(result.status ?? 1);
